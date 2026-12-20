@@ -1,0 +1,44 @@
+# CommerceHub
+
+E-commerce backend microservices on **.NET 10**: catalog, merchandising details, inventory, cart, order checkout, and event-driven notifications behind a **YARP** API gateway.
+
+## Documentation
+
+- **[ARCHITECTURE.md](./ARCHITECTURE.md)** — service boundaries, data ownership, sync/async communication, security, observability, Docker Compose discovery, assumptions, and scalability notes.
+
+## Solution
+
+Open and build:
+
+```bash
+dotnet build EcommerceMicroservices.sln
+```
+
+| Project | Path |
+|---------|------|
+| ApiGateway (YARP) | `src/ApiGateway` |
+| ProductService | `src/ProductService` |
+| ProductDetailsService | `src/ProductDetailsService` |
+| InventoryService | `src/InventoryService` |
+| CartService | `src/CartService` |
+| OrderService | `src/OrderService` |
+| NotificationService | `src/NotificationService` |
+
+Each service is an independent `net10.0` Web API with `Controllers`, `DTOs`, `Models`, `Interfaces`, `Services`, and `Infrastructure` folders. Business logic is not implemented yet; Swagger and DI scaffolding are in place.
+
+## Status
+
+Architecture documented in `ARCHITECTURE.md`. Solution scaffold builds; domain features and Docker app profiles will follow.
+
+## Quick reference — services
+
+| Service | Purpose |
+|---------|---------|
+| API Gateway (YARP) | Routing, JWT, centralized exception handling |
+| Product Service | Admin catalog CRUD; paginated product listing |
+| Product Details Service | Size, price, design (variants) |
+| Inventory Service | Stock levels and reservations (HTTP) |
+| Cart Service | Customer carts (HTTP) |
+| Order Service | Checkout orchestration; publishes `OrderPlaced` |
+| Notification Service | Consumes events; logs to console |
+| RabbitMQ | Async domain events |
