@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Options;
 using OrderService.Checkout;
 using OrderService.Infrastructure.Clients;
+using CommerceHub.Messaging;
 using OrderService.Infrastructure.Messaging;
 using OrderService.Interfaces;
 using OrderService.Services;
@@ -12,13 +13,13 @@ public static class DependencyInjection
     public static IServiceCollection AddServiceDependencies(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<DownstreamServiceOptions>(configuration.GetSection(DownstreamServiceOptions.SectionName));
-        services.Configure<RabbitMqOptions>(configuration.GetSection(RabbitMqOptions.SectionName));
+        services.AddCommerceHubRabbitMq(configuration);
 
         services.AddSingleton<IOrderStore, InMemoryOrderStore>();
         services.AddScoped<IOrderQueryService, OrderQueryService>();
         services.AddScoped<ICheckoutOrchestrator, CheckoutOrchestrator>();
         services.AddScoped<ICheckoutCompensator, CheckoutCompensator>();
-        services.AddSingleton<IIntegrationEventPublisher, RabbitMqIntegrationEventPublisher>();
+        services.AddSingleton<IIntegrationEventPublisher, OrderIntegrationEventPublisher>();
 
         services.AddHttpClient(HttpClientNames.CartService, (sp, client) =>
         {

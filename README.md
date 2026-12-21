@@ -28,6 +28,8 @@ Each service is an independent `net10.0` Web API with `Controllers`, `DTOs`, `Mo
 
 **`src/CommerceHub.Contracts`** is a dependency-free class library with shared integration models, HTTP DTOs, and messaging events (`OrderPlacedEvent`, `ProductCreatedEvent`, `InventoryUpdatedEvent`). Microservices reference it; it references no service projects.
 
+**`src/CommerceHub.Messaging`** provides RabbitMQ `IEventPublisher` / `IEventHandler<T>` abstractions, JSON envelope serialization, durable topology (exchange, retry queue, DLQ), manual acks, and retry/dead-letter handling. Order Service publishes; Notification Service consumes `OrderPlacedEvent`.
+
 ## Status
 
 Architecture documented in `ARCHITECTURE.md`. Solution scaffold builds; domain features and Docker app profiles will follow.
