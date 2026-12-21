@@ -10,6 +10,8 @@ public sealed class UpsertProductDetailsRequest
 
     public string Design { get; set; } = string.Empty;
 
+    public string? Description { get; set; }
+
     public decimal UnitPrice { get; set; }
 
     public string Currency { get; set; } = "USD";
