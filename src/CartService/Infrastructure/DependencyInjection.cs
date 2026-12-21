@@ -1,10 +1,28 @@
-﻿namespace CartService.Infrastructure;
+﻿using CartService.Infrastructure.Clients;
+using CartService.Interfaces;
+using CartService.Services;
+using Microsoft.Extensions.Options;
+
+namespace CartService.Infrastructure;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddServiceDependencies(this IServiceCollection services)
+    public static IServiceCollection AddServiceDependencies(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddScoped<Interfaces.ICartService, Services.CartManager>();
+        services.Configure<DownstreamServiceOptions>(configuration.GetSection(DownstreamServiceOptions.SectionName));
+
+        services.AddSingleton<ICartStore, InMemoryCartStore>();
+        services.AddScoped<ICartService, CartManager>();
+
+        services.AddHttpClient(HttpClientNames.ProductService, (sp, client) =>
+        {
+            var options = sp.GetRequiredService<IOptions<DownstreamServiceOptions>>().Value;
+            client.BaseAddress = new Uri(options.ProductService.TrimEnd('/') + "/");
+            client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
+        });
+
+        services.AddScoped<IProductCatalogClient, ProductCatalogClient>();
+
         return services;
     }
 }
