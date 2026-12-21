@@ -1,0 +1,18 @@
+namespace CommerceHub.Contracts.DTOs.ProductDetails;
+
+public sealed class UpsertProductDetailsRequest
+{
+    public Guid ProductId { get; set; }
+
+    public Guid VariantId { get; set; }
+
+    public string Size { get; set; } = string.Empty;
+
+    public string Design { get; set; } = string.Empty;
+
+    public decimal UnitPrice { get; set; }
+
+    public string Currency { get; set; } = "USD";
+
+    public string? Sku { get; set; }
+}

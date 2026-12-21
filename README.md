@@ -26,6 +26,8 @@ dotnet build EcommerceMicroservices.sln
 
 Each service is an independent `net10.0` Web API with `Controllers`, `DTOs`, `Models`, `Interfaces`, `Services`, and `Infrastructure` folders. Business logic is not implemented yet; Swagger and DI scaffolding are in place.
 
+**`src/CommerceHub.Contracts`** is a dependency-free class library with shared integration models, HTTP DTOs, and messaging events (`OrderPlacedEvent`, `ProductCreatedEvent`, `InventoryUpdatedEvent`). Microservices reference it; it references no service projects.
+
 ## Status
 
 Architecture documented in `ARCHITECTURE.md`. Solution scaffold builds; domain features and Docker app profiles will follow.
