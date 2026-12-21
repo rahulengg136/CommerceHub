@@ -30,12 +30,45 @@ public static class EventMessageSerializer
     public static TEvent DeserializePayload<TEvent>(ReadOnlySpan<byte> body)
         where TEvent : class
     {
-        var envelope = JsonSerializer.Deserialize<IntegrationEventEnvelope>(body, SerializerOptions)
-            ?? throw new InvalidOperationException("Message body is not a valid integration envelope.");
+        if (!TryDeserializePayload<TEvent>(body, out var payload, out var error))
+        {
+            throw new InvalidIntegrationMessageException(error ?? "Invalid integration message.");
+        }
 
-        var payload = JsonSerializer.Deserialize<TEvent>(envelope.Payload, SerializerOptions)
-            ?? throw new InvalidOperationException($"Unable to deserialize payload to {typeof(TEvent).Name}.");
+        return payload!;
+    }
 
-        return payload;
+    public static bool TryDeserializePayload<TEvent>(
+        ReadOnlySpan<byte> body,
+        out TEvent? payload,
+        out string? error)
+        where TEvent : class
+    {
+        payload = null;
+        error = null;
+
+        try
+        {
+            var envelope = JsonSerializer.Deserialize<IntegrationEventEnvelope>(body, SerializerOptions);
+            if (envelope is null || string.IsNullOrWhiteSpace(envelope.Payload))
+            {
+                error = "Message body is not a valid integration envelope.";
+                return false;
+            }
+
+            payload = JsonSerializer.Deserialize<TEvent>(envelope.Payload, SerializerOptions);
+            if (payload is null)
+            {
+                error = $"Unable to deserialize payload to {typeof(TEvent).Name}.";
+                return false;
+            }
+
+            return true;
+        }
+        catch (JsonException ex)
+        {
+            error = $"JSON parse error: {ex.Message}";
+            return false;
+        }
     }
 }

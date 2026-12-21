@@ -79,12 +79,29 @@ public sealed class RabbitMqEventConsumerHostedService<TEvent, TOptions> : Backg
         var deliveryTag = deliverEvent.DeliveryTag;
         try
         {
-            var integrationEvent = EventMessageSerializer.DeserializePayload<TEvent>(deliverEvent.Body.Span);
+            if (!EventMessageSerializer.TryDeserializePayload<TEvent>(
+                    deliverEvent.Body.Span,
+                    out var integrationEvent,
+                    out var deserializeError) ||
+                integrationEvent is null)
+            {
+                _logger.LogWarning(
+                    "Invalid message on queue {Queue}. Acking without retry. Reason: {Reason}",
+                    _consumerOptions.QueueName,
+                    deserializeError);
+                await channel.BasicAckAsync(deliveryTag, multiple: false, cancellationToken);
+                return;
+            }
 
             await using var scope = _scopeFactory.CreateAsyncScope();
             var handler = scope.ServiceProvider.GetRequiredService<IEventHandler<TEvent>>();
             await handler.HandleAsync(integrationEvent, cancellationToken);
 
+            await channel.BasicAckAsync(deliveryTag, multiple: false, cancellationToken);
+        }
+        catch (InvalidIntegrationMessageException ex)
+        {
+            _logger.LogWarning(ex, "Invalid integration message on queue {Queue}. Acking without retry.", _consumerOptions.QueueName);
             await channel.BasicAckAsync(deliveryTag, multiple: false, cancellationToken);
         }
         catch (Exception ex)
