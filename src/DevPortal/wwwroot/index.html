@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CommerceHub — Dev Portal</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0f1419;
+      --card: #1a2332;
+      --text: #e7ecf3;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --border: #2d3a4f;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f4f6fa;
+        --card: #fff;
+        --text: #0f172a;
+        --muted: #64748b;
+        --border: #e2e8f0;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1.25rem 3rem;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 1.75rem; margin: 0 0 0.35rem; }
+    p.lead { color: var(--muted); margin: 0 0 1.75rem; line-height: 1.5; }
+    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+    li a {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.15rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      text-decoration: none;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    li a:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .name { font-weight: 600; }
+    .port { font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    footer { margin-top: 2rem; font-size: 0.8rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>CommerceHub Dev Portal</h1>
+    <p class="lead">Start each microservice with <code>dotnet run</code> in its project folder, then open Swagger below. Default ports match <code>launchSettings.json</code> (http profile).</p>
+    <ul>
+      <li><a href="http://localhost:5277/swagger" target="_blank" rel="noopener"><span class="name">Api Gateway</span><span class="port">:5277</span></a></li>
+      <li><a href="http://localhost:5043/swagger" target="_blank" rel="noopener"><span class="name">Product Service</span><span class="port">:5043</span></a></li>
+      <li><a href="http://localhost:5095/swagger" target="_blank" rel="noopener"><span class="name">Product Details Service</span><span class="port">:5095</span></a></li>
+      <li><a href="http://localhost:5222/swagger" target="_blank" rel="noopener"><span class="name">Inventory Service</span><span class="port">:5222</span></a></li>
+      <li><a href="http://localhost:5086/swagger" target="_blank" rel="noopener"><span class="name">Cart Service</span><span class="port">:5086</span></a></li>
+      <li><a href="http://localhost:5191/swagger" target="_blank" rel="noopener"><span class="name">Order Service</span><span class="port">:5191</span></a></li>
+      <li><a href="http://localhost:5065/swagger" target="_blank" rel="noopener"><span class="name">Notification Service</span><span class="port">:5065</span></a></li>
+    </ul>
+    <footer>Dev Portal home: <a href="/" style="color: var(--accent);">http://localhost:5058</a></footer>
+  </div>
+</body>
+</html>

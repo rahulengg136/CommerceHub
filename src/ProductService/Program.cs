@@ -9,7 +9,7 @@ builder.Services.AddSwaggerGen(options =>
     options.SwaggerDoc("v1", new() { Title = "Product Service API", Version = "v1" });
 });
 
-builder.Services.AddServiceDependencies();
+builder.Services.AddServiceDependencies(builder.Configuration);
 
 var app = builder.Build();
 
