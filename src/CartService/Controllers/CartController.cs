@@ -1,5 +1,7 @@
 using CartService.DTOs;
 using CartService.Interfaces;
+using CommerceHub.Contracts.Security;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CartService.Controllers;
@@ -8,6 +10,7 @@ namespace CartService.Controllers;
 /// Cart operations are scoped by the <c>customerId</c> route parameter.
 /// </summary>
 [ApiController]
+[Authorize(Policy = CommerceHubAuthorizationPolicies.CustomerResource)]
 [Route("api/cart/{customerId:guid}")]
 [Produces("application/json")]
 public sealed class CartController : ControllerBase

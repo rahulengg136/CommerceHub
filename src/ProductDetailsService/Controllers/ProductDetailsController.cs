@@ -1,3 +1,5 @@
+using CommerceHub.Contracts.Security;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ProductDetailsService.DTOs;
 using ProductDetailsService.Interfaces;
@@ -5,6 +7,7 @@ using ProductDetailsService.Interfaces;
 namespace ProductDetailsService.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/product-details")]
 [Produces("application/json")]
 public sealed class ProductDetailsController : ControllerBase
@@ -19,6 +22,7 @@ public sealed class ProductDetailsController : ControllerBase
     /// <summary>
     /// Creates additional product information for a catalog product.
     /// </summary>
+    [Authorize(Policy = CommerceHubAuthorizationPolicies.AdminOnly)]
     [HttpPost]
     [ProducesResponseType(typeof(ProductDetailsDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
@@ -39,6 +43,7 @@ public sealed class ProductDetailsController : ControllerBase
     /// <summary>
     /// Replaces additional product information for the given product.
     /// </summary>
+    [Authorize(Policy = CommerceHubAuthorizationPolicies.AdminOnly)]
     [HttpPut("{productId:guid}")]
     [ProducesResponseType(typeof(ProductDetailsDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
@@ -60,6 +65,7 @@ public sealed class ProductDetailsController : ControllerBase
     /// <summary>
     /// Retrieves additional product information by product id.
     /// </summary>
+    [Authorize(Policy = CommerceHubAuthorizationPolicies.CatalogReader)]
     [HttpGet("{productId:guid}")]
     [ProducesResponseType(typeof(ProductDetailsDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -79,6 +85,7 @@ public sealed class ProductDetailsController : ControllerBase
     /// <summary>
     /// Lists all product detail records.
     /// </summary>
+    [Authorize(Policy = CommerceHubAuthorizationPolicies.CatalogReader)]
     [HttpGet]
     [ProducesResponseType(typeof(IReadOnlyList<ProductDetailsDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<ProductDetailsDto>>> GetAll(CancellationToken cancellationToken)
@@ -90,6 +97,7 @@ public sealed class ProductDetailsController : ControllerBase
     /// <summary>
     /// Removes additional product information for the given product.
     /// </summary>
+    [Authorize(Policy = CommerceHubAuthorizationPolicies.AdminOnly)]
     [HttpDelete("{productId:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

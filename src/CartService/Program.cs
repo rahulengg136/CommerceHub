@@ -1,10 +1,13 @@
 ﻿using CartService.Infrastructure;
 using CommerceHub.AspNetCore;
 using CommerceHub.AspNetCore.Observability;
+using CommerceHub.AspNetCore.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddCommerceHubObservability("CartService");
+builder.Services.AddCommerceHubAuthentication(builder.Configuration);
+builder.Services.AddCommerceHubServiceHttpClients();
 builder.Services.AddCommerceHubExceptionHandling();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -19,6 +22,7 @@ var app = builder.Build();
 
 app.UseCommerceHubObservability();
 app.UseCommerceHubExceptionHandling();
+app.UseCommerceHubAuthentication();
 
 if (app.Environment.IsDevelopment())
 {

@@ -2,10 +2,12 @@ using ApiGateway.Infrastructure;
 using ApiGateway.Middleware;
 using CommerceHub.AspNetCore;
 using CommerceHub.AspNetCore.Observability;
+using CommerceHub.AspNetCore.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddCommerceHubObservability("ApiGateway");
+builder.Services.AddCommerceHubAuthentication(builder.Configuration);
 builder.Services.AddCommerceHubReverseProxy(builder.Configuration);
 builder.Services.AddCommerceHubExceptionHandling();
 builder.Services.AddControllers();
@@ -21,6 +23,8 @@ var app = builder.Build();
 
 app.UseCommerceHubObservability();
 app.UseCommerceHubExceptionHandling();
+app.UseCommerceHubAuthentication();
+app.UseMiddleware<GatewayApiAuthorizationMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {

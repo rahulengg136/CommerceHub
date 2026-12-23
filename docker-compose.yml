@@ -6,6 +6,11 @@
 
 name: commercehub
 
+x-jwt-environment: &jwt-environment
+  Authentication__Jwt__Issuer: CommerceHub
+  Authentication__Jwt__Audience: CommerceHub.Api
+  Authentication__Jwt__SigningKey: CommerceHubDevSigningKey-MustBe32CharsOrMore!
+
 x-aspnet-healthcheck: &aspnet-healthcheck
   test: ["CMD", "curl", "-f", "http://127.0.0.1:8080/api/health"]
   interval: 10s
@@ -36,6 +41,7 @@ services:
       dockerfile: src/ProductDetailsService/Dockerfile
     hostname: product-details-service
     environment:
+      <<: *jwt-environment
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
     networks:
@@ -49,6 +55,7 @@ services:
       dockerfile: src/InventoryService/Dockerfile
     hostname: inventory-service
     environment:
+      <<: *jwt-environment
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
     networks:
@@ -62,6 +69,7 @@ services:
       dockerfile: src/ProductService/Dockerfile
     hostname: product-service
     environment:
+      <<: *jwt-environment
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
       DownstreamServices__ProductDetailsService: http://product-details-service:8080
@@ -82,6 +90,7 @@ services:
       dockerfile: src/CartService/Dockerfile
     hostname: cart-service
     environment:
+      <<: *jwt-environment
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
       DownstreamServices__ProductService: http://product-service:8080
@@ -99,6 +108,7 @@ services:
       dockerfile: src/OrderService/Dockerfile
     hostname: order-service
     environment:
+      <<: *jwt-environment
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
       DownstreamServices__CartService: http://cart-service:8080
@@ -129,6 +139,7 @@ services:
       dockerfile: src/NotificationService/Dockerfile
     hostname: notification-service
     environment:
+      <<: *jwt-environment
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
       RabbitMQ__Enabled: "true"
@@ -152,6 +163,7 @@ services:
     ports:
       - "5277:8080"
     environment:
+      <<: *jwt-environment
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
       DownstreamServices__ProductService: http://product-service:8080

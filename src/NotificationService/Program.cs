@@ -1,11 +1,13 @@
 ﻿using CommerceHub.AspNetCore;
 using CommerceHub.AspNetCore.Observability;
+using CommerceHub.AspNetCore.Security;
 using NotificationService.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Logging.ClearProviders();
 builder.AddCommerceHubObservability("NotificationService");
+builder.Services.AddCommerceHubAuthentication(builder.Configuration);
 builder.Services.AddCommerceHubExceptionHandling();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -20,6 +22,7 @@ var app = builder.Build();
 
 app.UseCommerceHubObservability();
 app.UseCommerceHubExceptionHandling();
+app.UseCommerceHubAuthentication();
 
 if (app.Environment.IsDevelopment())
 {

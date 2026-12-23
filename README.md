@@ -49,6 +49,10 @@ Inter-service calls use **Docker Compose DNS** (`product-service`, `cart-service
 
 After the stack is up: `.\scripts\Verify-DockerServiceDiscovery.ps1`
 
+### Authentication
+
+JWT roles (**Admin**, **Customer**, **Service**) and test token generation are documented in [`docs/AUTHENTICATION.md`](docs/AUTHENTICATION.md). Import [`postman/CommerceHub.postman_collection.json`](postman/CommerceHub.postman_collection.json) for ready-made calls through the gateway.
+
 ### Observability (local)
 
 All APIs use **Serilog** (structured console logs with `service`, `CorrelationId`, `TraceId`, `SpanId`) and **OpenTelemetry** tracing/metrics with **console exporters**. W3C `traceparent` propagates on HTTP (including gateway → microservice and service → service via `HttpClient` instrumentation).

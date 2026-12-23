@@ -1,3 +1,5 @@
+using CommerceHub.Contracts.Security;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OrderService.Checkout;
 using OrderService.DTOs;
@@ -6,6 +8,7 @@ using OrderService.Interfaces;
 namespace OrderService.Controllers;
 
 [ApiController]
+[Authorize(Policy = CommerceHubAuthorizationPolicies.CustomerResource)]
 [Route("api/orders/{customerId:guid}")]
 [Produces("application/json")]
 public sealed class OrdersController : ControllerBase

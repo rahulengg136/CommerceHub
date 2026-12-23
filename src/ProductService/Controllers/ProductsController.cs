@@ -1,3 +1,5 @@
+using CommerceHub.Contracts.Security;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ProductService.DTOs;
 using ProductService.Interfaces;
@@ -5,6 +7,7 @@ using ProductService.Interfaces;
 namespace ProductService.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/products")]
 [Produces("application/json")]
 public sealed class ProductsController : ControllerBase
@@ -19,6 +22,7 @@ public sealed class ProductsController : ControllerBase
     }
 
     /// <summary>Admin: create a catalog product.</summary>
+    [Authorize(Policy = CommerceHubAuthorizationPolicies.AdminOnly)]
     [HttpPost]
     [ProducesResponseType(typeof(ProductResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
@@ -36,6 +40,7 @@ public sealed class ProductsController : ControllerBase
     }
 
     /// <summary>Admin: remove a catalog product.</summary>
+    [Authorize(Policy = CommerceHubAuthorizationPolicies.AdminOnly)]
     [HttpDelete("{productId:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -51,6 +56,7 @@ public sealed class ProductsController : ControllerBase
     }
 
     /// <summary>Get a product with details and stock from downstream services.</summary>
+    [Authorize(Policy = CommerceHubAuthorizationPolicies.CatalogReader)]
     [HttpGet("{productId:guid}")]
     [ProducesResponseType(typeof(ProductResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -66,6 +72,7 @@ public sealed class ProductsController : ControllerBase
     }
 
     /// <summary>Customer: paginated product list with enriched details and stock.</summary>
+    [Authorize(Policy = CommerceHubAuthorizationPolicies.CatalogReader)]
     [HttpGet]
     [ProducesResponseType(typeof(PaginatedProductsResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

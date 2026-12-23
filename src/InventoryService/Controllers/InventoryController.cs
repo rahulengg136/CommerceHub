@@ -1,3 +1,5 @@
+using CommerceHub.Contracts.Security;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using InventoryService.DTOs;
 using InventoryService.Interfaces;
@@ -5,6 +7,7 @@ using InventoryService.Interfaces;
 namespace InventoryService.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/inventory")]
 [Produces("application/json")]
 public sealed class InventoryController : ControllerBase
@@ -19,6 +22,7 @@ public sealed class InventoryController : ControllerBase
     /// <summary>
     /// Adds inventory for a product with an initial stock quantity.
     /// </summary>
+    [Authorize(Policy = CommerceHubAuthorizationPolicies.AdminOnly)]
     [HttpPost]
     [ProducesResponseType(typeof(InventoryDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
@@ -39,6 +43,7 @@ public sealed class InventoryController : ControllerBase
     /// <summary>
     /// Sets the on-hand quantity for a product (must not fall below reserved stock).
     /// </summary>
+    [Authorize(Policy = CommerceHubAuthorizationPolicies.AdminOnly)]
     [HttpPut("{productId:guid}")]
     [ProducesResponseType(typeof(InventoryDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
@@ -66,6 +71,7 @@ public sealed class InventoryController : ControllerBase
     /// <summary>
     /// Reduces available stock by the specified quantity.
     /// </summary>
+    [Authorize(Policy = CommerceHubAuthorizationPolicies.InventoryOperator)]
     [HttpPost("{productId:guid}/reduce")]
     [ProducesResponseType(typeof(InventoryDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
@@ -93,6 +99,7 @@ public sealed class InventoryController : ControllerBase
     /// <summary>
     /// Retrieves available stock for a product.
     /// </summary>
+    [Authorize(Policy = CommerceHubAuthorizationPolicies.CatalogReader)]
     [HttpGet("{productId:guid}")]
     [ProducesResponseType(typeof(InventoryDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -112,6 +119,7 @@ public sealed class InventoryController : ControllerBase
     /// <summary>
     /// Lists inventory for all products.
     /// </summary>
+    [Authorize(Policy = CommerceHubAuthorizationPolicies.CatalogReader)]
     [HttpGet]
     [ProducesResponseType(typeof(IReadOnlyList<InventoryDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<InventoryDto>>> GetAll(CancellationToken cancellationToken)
@@ -123,6 +131,7 @@ public sealed class InventoryController : ControllerBase
     /// <summary>
     /// Removes the inventory record for a product.
     /// </summary>
+    [Authorize(Policy = CommerceHubAuthorizationPolicies.AdminOnly)]
     [HttpDelete("{productId:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

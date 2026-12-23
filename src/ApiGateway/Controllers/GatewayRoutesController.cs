@@ -1,10 +1,13 @@
 using ApiGateway.Infrastructure;
+using CommerceHub.Contracts.Security;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 
 namespace ApiGateway.Controllers;
 
 [ApiController]
+[Authorize(Policy = CommerceHubAuthorizationPolicies.AuthenticatedUser)]
 [Route("api/gateway")]
 [Produces("application/json")]
 public sealed class GatewayRoutesController : ControllerBase
