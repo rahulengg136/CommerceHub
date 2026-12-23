@@ -1,4 +1,5 @@
-﻿using CommerceHub.Contracts.ServiceDiscovery;
+﻿using CommerceHub.AspNetCore.Security;
+using CommerceHub.Contracts.ServiceDiscovery;
 using Microsoft.Extensions.Options;
 using ProductService.Infrastructure.Clients;
 using ProductService.Interfaces;
@@ -26,14 +27,16 @@ public static class DependencyInjection
             var options = sp.GetRequiredService<IOptions<DownstreamServiceOptions>>().Value;
             client.BaseAddress = new Uri(options.ProductDetailsService.TrimEnd('/') + "/");
             client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
-        });
+        })
+        .ForwardInboundAuthorization();
 
         services.AddHttpClient(HttpClientNames.InventoryService, (sp, client) =>
         {
             var options = sp.GetRequiredService<IOptions<DownstreamServiceOptions>>().Value;
             client.BaseAddress = new Uri(options.InventoryService.TrimEnd('/') + "/");
             client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
-        });
+        })
+        .ForwardInboundAuthorization();
 
         services.AddScoped<IProductDetailsServiceClient, ProductDetailsServiceClient>();
         services.AddScoped<IInventoryServiceClient, InventoryServiceClient>();

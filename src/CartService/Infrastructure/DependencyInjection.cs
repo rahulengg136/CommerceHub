@@ -1,4 +1,5 @@
-﻿using CartService.Infrastructure.Clients;
+﻿using CommerceHub.AspNetCore.Security;
+using CartService.Infrastructure.Clients;
 using CartService.Interfaces;
 using CartService.Services;
 using CommerceHub.Contracts.ServiceDiscovery;
@@ -25,7 +26,8 @@ public static class DependencyInjection
             var options = sp.GetRequiredService<IOptions<DownstreamServiceOptions>>().Value;
             client.BaseAddress = new Uri(options.ProductService.TrimEnd('/') + "/");
             client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
-        });
+        })
+        .ForwardInboundAuthorization();
 
         services.AddScoped<IProductCatalogClient, ProductCatalogClient>();
 

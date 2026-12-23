@@ -1,4 +1,5 @@
-﻿using CommerceHub.Contracts.ServiceDiscovery;
+﻿using CommerceHub.AspNetCore.Security;
+using CommerceHub.Contracts.ServiceDiscovery;
 using CommerceHub.Messaging;
 using Microsoft.Extensions.Options;
 using OrderService.Checkout;
@@ -34,7 +35,8 @@ public static class DependencyInjection
             var options = sp.GetRequiredService<IOptions<DownstreamServiceOptions>>().Value;
             client.BaseAddress = new Uri(options.CartService.TrimEnd('/') + "/");
             client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
-        });
+        })
+        .ForwardInboundAuthorization();
 
         services.AddHttpClient(HttpClientNames.InventoryService, (sp, client) =>
         {

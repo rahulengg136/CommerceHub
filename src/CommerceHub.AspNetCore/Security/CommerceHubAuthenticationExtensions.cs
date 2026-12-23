@@ -113,12 +113,15 @@ public static class CommerceHubAuthenticationExtensions
     {
         services.ConfigureHttpClientDefaults(http =>
         {
-            http.AddHttpMessageHandler<AuthorizationHeaderForwardingHandler>();
             http.AddHttpMessageHandler<ServiceAuthorizationDelegatingHandler>();
         });
 
         return services;
     }
+
+    /// <summary>Propagates inbound caller JWT on named HttpClient pipelines (e.g. cart reads scoped by customer).</summary>
+    public static IHttpClientBuilder ForwardInboundAuthorization(this IHttpClientBuilder builder) =>
+        builder.AddHttpMessageHandler<AuthorizationHeaderForwardingHandler>();
 
     public static WebApplication UseCommerceHubAuthentication(this WebApplication app)
     {
