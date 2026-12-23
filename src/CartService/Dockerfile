@@ -7,11 +7,13 @@ WORKDIR /src
 COPY nuget.config ./
 COPY EcommerceMicroservices.sln ./
 COPY src/CommerceHub.Contracts/CommerceHub.Contracts.csproj src/CommerceHub.Contracts/
+COPY src/CommerceHub.AspNetCore/CommerceHub.AspNetCore.csproj src/CommerceHub.AspNetCore/
 COPY src/CartService/CartService.csproj src/CartService/
 
 RUN dotnet restore src/CartService/CartService.csproj
 
 COPY src/CommerceHub.Contracts/ src/CommerceHub.Contracts/
+COPY src/CommerceHub.AspNetCore/ src/CommerceHub.AspNetCore/
 COPY src/CartService/ src/CartService/
 
 RUN dotnet publish src/CartService/CartService.csproj -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false

@@ -1,3 +1,4 @@
+using CommerceHub.AspNetCore.Errors;
 using Microsoft.AspNetCore.Mvc;
 using Yarp.ReverseProxy.Forwarder;
 
@@ -53,9 +54,6 @@ public sealed class ForwarderErrorHandlingMiddleware
             return;
         }
 
-        context.Response.Clear();
-        context.Response.ContentType = "application/problem+json";
-
         if (forwarderError == ForwarderError.RequestCanceled)
         {
             return;
@@ -68,8 +66,6 @@ public sealed class ForwarderErrorHandlingMiddleware
             _ => StatusCodes.Status502BadGateway,
         };
 
-        context.Response.StatusCode = statusCode;
-
         var title = statusCode switch
         {
             StatusCodes.Status504GatewayTimeout => "Gateway Timeout",
@@ -77,16 +73,13 @@ public sealed class ForwarderErrorHandlingMiddleware
             _ => "Bad Gateway",
         };
 
-        var problem = new ProblemDetails
-        {
-            Title = title,
-            Status = statusCode,
-            Detail = "The request could not be completed by an upstream microservice. Ensure all backing services are running.",
-            Instance = context.Request.Path.Value,
-        };
-        problem.Extensions["traceId"] = context.TraceIdentifier;
-        problem.Extensions["forwarderError"] = forwarderError.ToString();
+        var problem = CommerceHubProblemDetailsFactory.Create(
+            context,
+            statusCode,
+            title,
+            "The request could not be completed by an upstream microservice.",
+            new Dictionary<string, object?> { ["forwarderError"] = forwarderError.ToString() });
 
-        await context.Response.WriteAsJsonAsync(problem);
+        await CommerceHubProblemDetailsFactory.WriteAsync(context, problem);
     }
 }

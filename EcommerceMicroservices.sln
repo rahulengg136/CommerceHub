@@ -25,6 +25,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DevPortal", "src\DevPortal\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CommerceHub.Messaging", "src\CommerceHub.Messaging\CommerceHub.Messaging.csproj", "{0AEBCB14-016C-491B-A666-D2CAA5299E9B}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CommerceHub.AspNetCore", "src\CommerceHub.AspNetCore\CommerceHub.AspNetCore.csproj", "{0AC52CBE-7044-4F68-B455-9A5EBB42D3D1}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -155,6 +157,18 @@ Global
 		{0AEBCB14-016C-491B-A666-D2CAA5299E9B}.Release|x64.Build.0 = Release|Any CPU
 		{0AEBCB14-016C-491B-A666-D2CAA5299E9B}.Release|x86.ActiveCfg = Release|Any CPU
 		{0AEBCB14-016C-491B-A666-D2CAA5299E9B}.Release|x86.Build.0 = Release|Any CPU
+		{0AC52CBE-7044-4F68-B455-9A5EBB42D3D1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0AC52CBE-7044-4F68-B455-9A5EBB42D3D1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0AC52CBE-7044-4F68-B455-9A5EBB42D3D1}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{0AC52CBE-7044-4F68-B455-9A5EBB42D3D1}.Debug|x64.Build.0 = Debug|Any CPU
+		{0AC52CBE-7044-4F68-B455-9A5EBB42D3D1}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{0AC52CBE-7044-4F68-B455-9A5EBB42D3D1}.Debug|x86.Build.0 = Debug|Any CPU
+		{0AC52CBE-7044-4F68-B455-9A5EBB42D3D1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0AC52CBE-7044-4F68-B455-9A5EBB42D3D1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0AC52CBE-7044-4F68-B455-9A5EBB42D3D1}.Release|x64.ActiveCfg = Release|Any CPU
+		{0AC52CBE-7044-4F68-B455-9A5EBB42D3D1}.Release|x64.Build.0 = Release|Any CPU
+		{0AC52CBE-7044-4F68-B455-9A5EBB42D3D1}.Release|x86.ActiveCfg = Release|Any CPU
+		{0AC52CBE-7044-4F68-B455-9A5EBB42D3D1}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -170,5 +184,6 @@ Global
 		{07CEED39-116A-49CD-B6EF-72E9F3FFED0B} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{A1234E2F-39A2-432D-9BA0-F228DC07CC7F} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{0AEBCB14-016C-491B-A666-D2CAA5299E9B} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{0AC52CBE-7044-4F68-B455-9A5EBB42D3D1} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal

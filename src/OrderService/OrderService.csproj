@@ -13,6 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\CommerceHub.AspNetCore\CommerceHub.AspNetCore.csproj" />
     <ProjectReference Include="..\CommerceHub.Contracts\CommerceHub.Contracts.csproj" />
     <ProjectReference Include="..\CommerceHub.Messaging\CommerceHub.Messaging.csproj" />
   </ItemGroup>

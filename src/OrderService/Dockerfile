@@ -7,12 +7,14 @@ WORKDIR /src
 COPY nuget.config ./
 COPY EcommerceMicroservices.sln ./
 COPY src/CommerceHub.Contracts/CommerceHub.Contracts.csproj src/CommerceHub.Contracts/
+COPY src/CommerceHub.AspNetCore/CommerceHub.AspNetCore.csproj src/CommerceHub.AspNetCore/
 COPY src/CommerceHub.Messaging/CommerceHub.Messaging.csproj src/CommerceHub.Messaging/
 COPY src/OrderService/OrderService.csproj src/OrderService/
 
 RUN dotnet restore src/OrderService/OrderService.csproj
 
 COPY src/CommerceHub.Contracts/ src/CommerceHub.Contracts/
+COPY src/CommerceHub.AspNetCore/ src/CommerceHub.AspNetCore/
 COPY src/CommerceHub.Messaging/ src/CommerceHub.Messaging/
 COPY src/OrderService/ src/OrderService/
 

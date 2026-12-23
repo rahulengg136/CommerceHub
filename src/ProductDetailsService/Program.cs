@@ -1,7 +1,9 @@
-﻿using ProductDetailsService.Infrastructure;
+﻿using CommerceHub.AspNetCore;
+using ProductDetailsService.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddCommerceHubExceptionHandling();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -12,6 +14,8 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddServiceDependencies();
 
 var app = builder.Build();
+
+app.UseCommerceHubExceptionHandling();
 
 if (app.Environment.IsDevelopment())
 {

@@ -1,8 +1,10 @@
-﻿using NotificationService.Infrastructure;
+﻿using CommerceHub.AspNetCore;
+using NotificationService.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Logging.AddConsole();
+builder.Services.AddCommerceHubExceptionHandling();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -13,6 +15,8 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddServiceDependencies(builder.Configuration);
 
 var app = builder.Build();
+
+app.UseCommerceHubExceptionHandling();
 
 if (app.Environment.IsDevelopment())
 {
