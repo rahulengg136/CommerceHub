@@ -34,7 +34,8 @@
     }
     .wrap { max-width: 720px; margin: 0 auto; }
     h1 { font-size: 1.75rem; margin: 0 0 0.35rem; }
-    p.lead { color: var(--muted); margin: 0 0 1.75rem; line-height: 1.5; }
+    h2 { font-size: 1rem; margin: 1.75rem 0 0.65rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    p.lead { color: var(--muted); margin: 0 0 1.25rem; line-height: 1.5; }
     ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
     li a {
       display: flex;
@@ -49,6 +50,7 @@
       text-decoration: none;
       transition: border-color 0.15s, transform 0.15s;
     }
+    li a.primary { border-color: var(--accent); }
     li a:hover {
       border-color: var(--accent);
       transform: translateY(-1px);
@@ -56,21 +58,45 @@
     .name { font-weight: 600; }
     .port { font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
     footer { margin-top: 2rem; font-size: 0.8rem; color: var(--muted); }
+    code { font-size: 0.9em; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <h1>CommerceHub Dev Portal</h1>
-    <p class="lead">Start each microservice with <code>dotnet run</code> in its project folder, then open Swagger below. Default ports match <code>launchSettings.json</code> (http profile).</p>
+    <p class="lead">
+      External applications use a <strong>single entry point</strong>: the API gateway at
+      <code>http://localhost:5277</code> (paths under <code>/api/...</code>).
+      Run <code>.\scripts\Start-AllServices.ps1</code> or start the gateway plus backing services locally.
+    </p>
+
+    <h2>Client-facing API</h2>
     <ul>
-      <li><a href="http://localhost:5277/swagger" target="_blank" rel="noopener"><span class="name">Api Gateway</span><span class="port">:5277</span></a></li>
+      <li>
+        <a class="primary" href="http://localhost:5277/swagger" target="_blank" rel="noopener">
+          <span class="name">API Gateway (YARP)</span>
+          <span class="port">:5277</span>
+        </a>
+      </li>
+      <li>
+        <a class="primary" href="http://localhost:5277/api/gateway/routes" target="_blank" rel="noopener">
+          <span class="name">Route catalogue</span>
+          <span class="port">/api/gateway/routes</span>
+        </a>
+      </li>
+    </ul>
+
+    <h2>Internal service Swagger (development only)</h2>
+    <p class="lead" style="margin-bottom: 0.75rem;">Not intended for external consumers—use the gateway URLs above for integration tests and client apps.</p>
+    <ul>
       <li><a href="http://localhost:5043/swagger" target="_blank" rel="noopener"><span class="name">Product Service</span><span class="port">:5043</span></a></li>
       <li><a href="http://localhost:5095/swagger" target="_blank" rel="noopener"><span class="name">Product Details Service</span><span class="port">:5095</span></a></li>
       <li><a href="http://localhost:5222/swagger" target="_blank" rel="noopener"><span class="name">Inventory Service</span><span class="port">:5222</span></a></li>
       <li><a href="http://localhost:5086/swagger" target="_blank" rel="noopener"><span class="name">Cart Service</span><span class="port">:5086</span></a></li>
       <li><a href="http://localhost:5191/swagger" target="_blank" rel="noopener"><span class="name">Order Service</span><span class="port">:5191</span></a></li>
-      <li><a href="http://localhost:5065/swagger" target="_blank" rel="noopener"><span class="name">Notification Service</span><span class="port">:5065</span></a></li>
+      <li><a href="http://localhost:5065/swagger" target="_blank" rel="noopener"><span class="name">Notification Service (events)</span><span class="port">:5065</span></a></li>
     </ul>
+
     <footer>Dev Portal home: <a href="/" style="color: var(--accent);">http://localhost:5058</a></footer>
   </div>
 </body>
