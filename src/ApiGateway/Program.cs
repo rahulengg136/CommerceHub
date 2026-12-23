@@ -1,9 +1,11 @@
 using ApiGateway.Infrastructure;
 using ApiGateway.Middleware;
 using CommerceHub.AspNetCore;
+using CommerceHub.AspNetCore.Observability;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.AddCommerceHubObservability("ApiGateway");
 builder.Services.AddCommerceHubReverseProxy(builder.Configuration);
 builder.Services.AddCommerceHubExceptionHandling();
 builder.Services.AddControllers();
@@ -17,6 +19,7 @@ builder.Services.AddGatewayServices();
 
 var app = builder.Build();
 
+app.UseCommerceHubObservability();
 app.UseCommerceHubExceptionHandling();
 
 if (app.Environment.IsDevelopment())

@@ -1,8 +1,10 @@
 ﻿using CommerceHub.AspNetCore;
+using CommerceHub.AspNetCore.Observability;
 using InventoryService.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.AddCommerceHubObservability("InventoryService");
 builder.Services.AddCommerceHubExceptionHandling();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -15,6 +17,7 @@ builder.Services.AddServiceDependencies();
 
 var app = builder.Build();
 
+app.UseCommerceHubObservability();
 app.UseCommerceHubExceptionHandling();
 
 if (app.Environment.IsDevelopment())

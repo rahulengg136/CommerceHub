@@ -49,6 +49,12 @@ Inter-service calls use **Docker Compose DNS** (`product-service`, `cart-service
 
 After the stack is up: `.\scripts\Verify-DockerServiceDiscovery.ps1`
 
+### Observability (local)
+
+All APIs use **Serilog** (structured console logs with `service`, `CorrelationId`, `TraceId`, `SpanId`) and **OpenTelemetry** tracing/metrics with **console exporters**. W3C `traceparent` propagates on HTTP (including gateway → microservice and service → service via `HttpClient` instrumentation).
+
+Demo end-to-end trace: start the stack, call `GET http://localhost:5277/api/products/{id}` (or list products), then compare console output across **ApiGateway**, **ProductService**, **ProductDetailsService**, and **InventoryService** for the same `trace` value.
+
 ## Quick reference — services
 
 | Service | Purpose |

@@ -1,8 +1,10 @@
 ﻿using CartService.Infrastructure;
 using CommerceHub.AspNetCore;
+using CommerceHub.AspNetCore.Observability;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.AddCommerceHubObservability("CartService");
 builder.Services.AddCommerceHubExceptionHandling();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -15,6 +17,7 @@ builder.Services.AddServiceDependencies(builder.Configuration);
 
 var app = builder.Build();
 
+app.UseCommerceHubObservability();
 app.UseCommerceHubExceptionHandling();
 
 if (app.Environment.IsDevelopment())
