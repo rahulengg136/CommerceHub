@@ -1,6 +1,8 @@
 # CommerceHub — full stack (microservices + API gateway + RabbitMQ).
 # Start: docker compose up --build
 # Client API: http://localhost:5277/api/...
+# Service discovery: Docker embedded DNS resolves Compose service names on commercehub-net.
+# DownstreamServices__* env vars below override appsettings.json when needed.
 
 name: commercehub
 

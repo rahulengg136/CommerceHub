@@ -1,7 +1,8 @@
-﻿using Microsoft.Extensions.Options;
+﻿using CommerceHub.Contracts.ServiceDiscovery;
+using CommerceHub.Messaging;
+using Microsoft.Extensions.Options;
 using OrderService.Checkout;
 using OrderService.Infrastructure.Clients;
-using CommerceHub.Messaging;
 using OrderService.Infrastructure.Messaging;
 using OrderService.Interfaces;
 using OrderService.Services;
@@ -12,7 +13,14 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddServiceDependencies(this IServiceCollection services, IConfiguration configuration)
     {
-        services.Configure<DownstreamServiceOptions>(configuration.GetSection(DownstreamServiceOptions.SectionName));
+        services.AddOptions<DownstreamServiceOptions>()
+            .Bind(configuration.GetSection(DownstreamServiceOptions.SectionName))
+            .Validate(
+                o => ServiceEndpointValidation.IsValidHttpBaseUrl(o.CartService)
+                     && ServiceEndpointValidation.IsValidHttpBaseUrl(o.InventoryService)
+                     && ServiceEndpointValidation.IsValidHttpBaseUrl(o.ProductService),
+                "DownstreamServices must contain valid HTTP base URLs for Cart, Inventory, and Product.")
+            .ValidateOnStart();
         services.AddCommerceHubRabbitMq(configuration);
 
         services.AddSingleton<IOrderStore, InMemoryOrderStore>();

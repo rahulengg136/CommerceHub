@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Options;
+﻿using CommerceHub.Contracts.ServiceDiscovery;
+using Microsoft.Extensions.Options;
 using ProductService.Infrastructure.Clients;
 using ProductService.Interfaces;
 using ProductService.Services;
@@ -9,7 +10,13 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddServiceDependencies(this IServiceCollection services, IConfiguration configuration)
     {
-        services.Configure<DownstreamServiceOptions>(configuration.GetSection(DownstreamServiceOptions.SectionName));
+        services.AddOptions<DownstreamServiceOptions>()
+            .Bind(configuration.GetSection(DownstreamServiceOptions.SectionName))
+            .Validate(
+                o => ServiceEndpointValidation.IsValidHttpBaseUrl(o.ProductDetailsService)
+                     && ServiceEndpointValidation.IsValidHttpBaseUrl(o.InventoryService),
+                "DownstreamServices must contain valid HTTP base URLs for Product Details and Inventory.")
+            .ValidateOnStart();
 
         services.AddSingleton<IProductCatalogStore, InMemoryProductCatalogStore>();
         services.AddScoped<IProductCatalogService, ProductCatalogService>();

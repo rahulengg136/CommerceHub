@@ -45,6 +45,10 @@ docker compose up --build
 - **Client API:** `http://localhost:5277/api/...` (only the API gateway is published)
 - **RabbitMQ management:** `http://localhost:15672` (guest / guest)
 
+Inter-service calls use **Docker Compose DNS** (`product-service`, `cart-service`, etc. on port `8080`). Defaults live in each service’s `appsettings.json`; local `dotnet run` uses `appsettings.Development.json` (localhost). Override any target with `DownstreamServices__*` or `RabbitMQ__Host` environment variables.
+
+After the stack is up: `.\scripts\Verify-DockerServiceDiscovery.ps1`
+
 ## Quick reference — services
 
 | Service | Purpose |

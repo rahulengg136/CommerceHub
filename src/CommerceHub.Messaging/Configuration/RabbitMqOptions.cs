@@ -1,3 +1,5 @@
+using CommerceHub.Contracts.ServiceDiscovery;
+
 namespace CommerceHub.Messaging.Configuration;
 
 public sealed class RabbitMqOptions
@@ -6,7 +8,7 @@ public sealed class RabbitMqOptions
 
     public bool Enabled { get; set; } = true;
 
-    public string Host { get; set; } = "localhost";
+    public string Host { get; set; } = DockerComposeServiceDiscovery.RabbitMq;
 
     public int Port { get; set; } = 5672;
 
