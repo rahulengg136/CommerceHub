@@ -32,7 +32,18 @@ Each service is an independent `net10.0` Web API with `Controllers`, `DTOs`, `Mo
 
 ## Status
 
-Architecture documented in `ARCHITECTURE.md`. Solution scaffold builds; domain features and Docker app profiles will follow.
+Architecture documented in `ARCHITECTURE.md`.
+
+### Run with Docker
+
+From the repository root (requires Docker Desktop or Docker Engine):
+
+```bash
+docker compose up --build
+```
+
+- **Client API:** `http://localhost:5277/api/...` (only the API gateway is published)
+- **RabbitMQ management:** `http://localhost:15672` (guest / guest)
 
 ## Quick reference — services
 

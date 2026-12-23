@@ -1,8 +1,15 @@
-# CommerceHub — infrastructure topology for local development.
-# Service images/Dockerfiles are added when microservices are implemented.
-# DNS: containers resolve each other by `service` name on `commercehub-net`.
+# CommerceHub — full stack (microservices + API gateway + RabbitMQ).
+# Start: docker compose up --build
+# Client API: http://localhost:5277/api/...
 
 name: commercehub
+
+x-aspnet-healthcheck: &aspnet-healthcheck
+  test: ["CMD", "curl", "-f", "http://127.0.0.1:8080/api/health"]
+  interval: 10s
+  timeout: 5s
+  retries: 5
+  start_period: 45s
 
 services:
   rabbitmq:
@@ -13,113 +20,158 @@ services:
       - "15672:15672"
     networks:
       - commercehub-net
+    restart: unless-stopped
     healthcheck:
       test: rabbitmq-diagnostics -q ping
       interval: 10s
       timeout: 5s
       retries: 5
+      start_period: 20s
+
+  product-details-service:
+    build:
+      context: .
+      dockerfile: src/ProductDetailsService/Dockerfile
+    hostname: product-details-service
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+    networks:
+      - commercehub-net
+    restart: unless-stopped
+    healthcheck: *aspnet-healthcheck
+
+  inventory-service:
+    build:
+      context: .
+      dockerfile: src/InventoryService/Dockerfile
+    hostname: inventory-service
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+    networks:
+      - commercehub-net
+    restart: unless-stopped
+    healthcheck: *aspnet-healthcheck
+
+  product-service:
+    build:
+      context: .
+      dockerfile: src/ProductService/Dockerfile
+    hostname: product-service
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DownstreamServices__ProductDetailsService: http://product-details-service:8080
+      DownstreamServices__InventoryService: http://inventory-service:8080
+    depends_on:
+      product-details-service:
+        condition: service_healthy
+      inventory-service:
+        condition: service_healthy
+    networks:
+      - commercehub-net
+    restart: unless-stopped
+    healthcheck: *aspnet-healthcheck
+
+  cart-service:
+    build:
+      context: .
+      dockerfile: src/CartService/Dockerfile
+    hostname: cart-service
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DownstreamServices__ProductService: http://product-service:8080
+    depends_on:
+      product-service:
+        condition: service_healthy
+    networks:
+      - commercehub-net
+    restart: unless-stopped
+    healthcheck: *aspnet-healthcheck
+
+  order-service:
+    build:
+      context: .
+      dockerfile: src/OrderService/Dockerfile
+    hostname: order-service
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      DownstreamServices__CartService: http://cart-service:8080
+      DownstreamServices__InventoryService: http://inventory-service:8080
+      DownstreamServices__ProductService: http://product-service:8080
+      RabbitMQ__Enabled: "true"
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Port: 5672
+      RabbitMQ__UserName: guest
+      RabbitMQ__Password: guest
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      cart-service:
+        condition: service_healthy
+      inventory-service:
+        condition: service_healthy
+      product-service:
+        condition: service_healthy
+    networks:
+      - commercehub-net
+    restart: unless-stopped
+    healthcheck: *aspnet-healthcheck
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: src/NotificationService/Dockerfile
+    hostname: notification-service
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      RabbitMQ__Enabled: "true"
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Port: 5672
+      RabbitMQ__UserName: guest
+      RabbitMQ__Password: guest
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - commercehub-net
+    restart: unless-stopped
+    healthcheck: *aspnet-healthcheck
 
   api-gateway:
-    profiles: ["app"]
     build:
       context: .
       dockerfile: src/ApiGateway/Dockerfile
     hostname: api-gateway
     ports:
-      - "5000:8080"
+      - "5277:8080"
     environment:
+      ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
-      RabbitMQ__Host: rabbitmq
+      DownstreamServices__ProductService: http://product-service:8080
+      DownstreamServices__ProductDetailsService: http://product-details-service:8080
+      DownstreamServices__InventoryService: http://inventory-service:8080
+      DownstreamServices__CartService: http://cart-service:8080
+      DownstreamServices__OrderService: http://order-service:8080
     depends_on:
-      rabbitmq:
+      product-service:
+        condition: service_healthy
+      product-details-service:
+        condition: service_healthy
+      inventory-service:
+        condition: service_healthy
+      cart-service:
+        condition: service_healthy
+      order-service:
         condition: service_healthy
     networks:
       - commercehub-net
-
-  product-service:
-    profiles: ["app"]
-    build:
-      context: .
-      dockerfile: src/Services/Product/Dockerfile
-    hostname: product-service
-    environment:
-      ASPNETCORE_URLS: http://+:8080
-      RabbitMQ__Host: rabbitmq
-    depends_on:
-      rabbitmq:
-        condition: service_healthy
-    networks:
-      - commercehub-net
-
-  product-details-service:
-    profiles: ["app"]
-    build:
-      context: .
-      dockerfile: src/Services/ProductDetails/Dockerfile
-    hostname: product-details-service
-    environment:
-      ASPNETCORE_URLS: http://+:8080
-    networks:
-      - commercehub-net
-
-  inventory-service:
-    profiles: ["app"]
-    build:
-      context: .
-      dockerfile: src/Services/Inventory/Dockerfile
-    hostname: inventory-service
-    environment:
-      ASPNETCORE_URLS: http://+:8080
-      RabbitMQ__Host: rabbitmq
-    depends_on:
-      rabbitmq:
-        condition: service_healthy
-    networks:
-      - commercehub-net
-
-  cart-service:
-    profiles: ["app"]
-    build:
-      context: .
-      dockerfile: src/Services/Cart/Dockerfile
-    hostname: cart-service
-    environment:
-      ASPNETCORE_URLS: http://+:8080
-    networks:
-      - commercehub-net
-
-  order-service:
-    profiles: ["app"]
-    build:
-      context: .
-      dockerfile: src/Services/Order/Dockerfile
-    hostname: order-service
-    environment:
-      ASPNETCORE_URLS: http://+:8080
-      RabbitMQ__Host: rabbitmq
-      CartService__BaseUrl: http://cart-service:8080
-      InventoryService__BaseUrl: http://inventory-service:8080
-      ProductDetailsService__BaseUrl: http://product-details-service:8080
-    depends_on:
-      rabbitmq:
-        condition: service_healthy
-    networks:
-      - commercehub-net
-
-  notification-service:
-    profiles: ["app"]
-    build:
-      context: .
-      dockerfile: src/Services/Notification/Dockerfile
-    hostname: notification-service
-    environment:
-      ASPNETCORE_URLS: http://+:8080
-      RabbitMQ__Host: rabbitmq
-    depends_on:
-      rabbitmq:
-        condition: service_healthy
-    networks:
-      - commercehub-net
+    restart: unless-stopped
+    healthcheck: *aspnet-healthcheck
 
 networks:
   commercehub-net:
