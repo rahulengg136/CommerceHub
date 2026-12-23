@@ -14,6 +14,14 @@ Open and build:
 dotnet build EcommerceMicroservices.sln
 ```
 
+### Automated tests
+
+xUnit integration and unit tests live in `tests/CommerceHub.ServiceTests`. They use `WebApplicationFactory`, in-memory stores only, `RabbitMQ:Enabled=false`, and stubbed messaging (no database or broker required):
+
+```bash
+dotnet test tests/CommerceHub.ServiceTests/CommerceHub.ServiceTests.csproj
+```
+
 | Project | Path |
 |---------|------|
 | ApiGateway (YARP) | `src/ApiGateway` |
