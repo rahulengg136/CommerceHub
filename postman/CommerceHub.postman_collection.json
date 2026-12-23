@@ -1,120 +1,423 @@
 {
   "info": {
-    "name": "CommerceHub",
+    "name": "CommerceHub E-Commerce API",
+    "description": "CommerceHub APIs via API Gateway (primary entry point). Import `CommerceHub.Local.postman_environment.json` and run Authentication requests first to populate AdminToken and CustomerToken.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  "variable": [
-    { "key": "baseUrl", "value": "http://localhost:5277" },
-    { "key": "accessToken", "value": "" },
-    { "key": "customerId", "value": "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee" }
-  ],
   "item": [
     {
-      "name": "Auth",
+      "name": "01 - Authentication",
+      "description": "Development token endpoint (`POST /api/auth/token`). Requires ASPNETCORE_ENVIRONMENT=Development on the gateway.",
       "item": [
         {
           "name": "Get Admin Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('token issued', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.environment.set('AdminToken', json.accessToken);"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"subject\": \"admin.postman\",\n  \"role\": \"Admin\"\n}"
+              "raw": "{\n  \"subject\": \"admin.postman\",\n  \"role\": \"Admin\",\n  \"expiryMinutes\": 120\n}"
             },
-            "url": "{{baseUrl}}/api/auth/token"
+            "url": "{{BaseUrl}}/api/auth/token",
+            "description": "Issues a JWT with the Admin role. Saved to environment variable AdminToken."
           },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "const json = pm.response.json();",
-                  "pm.collectionVariables.set('accessToken', json.accessToken);"
-                ]
-              }
-            }
-          ]
+          "response": []
         },
         {
           "name": "Get Customer Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('token issued', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.environment.set('CustomerToken', json.accessToken);"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"subject\": \"customer.postman\",\n  \"role\": \"Customer\",\n  \"customerId\": \"{{customerId}}\"\n}"
+              "raw": "{\n  \"subject\": \"customer.postman\",\n  \"role\": \"Customer\",\n  \"customerId\": \"{{CustomerId}}\",\n  \"expiryMinutes\": 120\n}"
             },
-            "url": "{{baseUrl}}/api/auth/token"
+            "url": "{{BaseUrl}}/api/auth/token",
+            "description": "Issues a JWT with Customer role and customer_id claim. Saved to CustomerToken. CustomerId must match cart/order routes."
           },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "const json = pm.response.json();",
-                  "pm.collectionVariables.set('accessToken', json.accessToken);"
-                ]
-              }
-            }
-          ]
+          "response": []
         }
       ]
     },
     {
-      "name": "Catalog",
+      "name": "02 - Products",
       "item": [
         {
-          "name": "List Products",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
-            "url": "{{baseUrl}}/api/products"
-          }
-        },
-        {
           "name": "Create Product (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.productId) pm.environment.set('ProductId', json.productId);",
+                  "}"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Authorization", "value": "Bearer {{AdminToken}}" },
               { "key": "Content-Type", "value": "application/json" }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Demo Product\",\n  \"sku\": \"SKU-001\",\n  \"isActive\": true\n}"
+              "raw": "{\n  \"name\": \"Trail Running Shoe\",\n  \"category\": \"Footwear\",\n  \"summary\": \"Lightweight shoe for trail runs\"\n}"
             },
-            "url": "{{baseUrl}}/api/products"
-          }
+            "url": "{{BaseUrl}}/api/products"
+          },
+          "response": []
+        },
+        {
+          "name": "List Products (Paginated)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{CustomerToken}}" }],
+            "url": {
+              "raw": "{{BaseUrl}}/api/products?page=1&pageSize=20&activeOnly=true",
+              "host": ["{{BaseUrl}}"],
+              "path": ["api", "products"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "pageSize", "value": "20" },
+                { "key": "activeOnly", "value": "true" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Product By Id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{CustomerToken}}" }],
+            "url": "{{BaseUrl}}/api/products/{{ProductId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Product (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{AdminToken}}" }],
+            "url": "{{BaseUrl}}/api/products/{{ProductId}}"
+          },
+          "response": []
         }
       ]
     },
     {
-      "name": "Cart",
+      "name": "03 - Product Details",
+      "item": [
+        {
+          "name": "Create Product Details (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{AdminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{ProductId}}\",\n  \"size\": \"42\",\n  \"design\": \"Alpine Blue\",\n  \"description\": \"Water-resistant mesh upper with reinforced toe.\",\n  \"unitPrice\": 129.99,\n  \"currency\": \"USD\"\n}"
+            },
+            "url": "{{BaseUrl}}/api/product-details"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Product Details (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{AdminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"size\": \"42\",\n  \"design\": \"Alpine Blue (2026)\",\n  \"description\": \"Updated seasonal colorway.\",\n  \"unitPrice\": 139.99,\n  \"currency\": \"USD\"\n}"
+            },
+            "url": "{{BaseUrl}}/api/product-details/{{ProductId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Product Details By Product Id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{CustomerToken}}" }],
+            "url": "{{BaseUrl}}/api/product-details/{{ProductId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "List All Product Details",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{CustomerToken}}" }],
+            "url": "{{BaseUrl}}/api/product-details"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Product Details (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{AdminToken}}" }],
+            "url": "{{BaseUrl}}/api/product-details/{{ProductId}}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Inventory",
+      "item": [
+        {
+          "name": "Add Inventory (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{AdminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{ProductId}}\",\n  \"quantity\": 100\n}"
+            },
+            "url": "{{BaseUrl}}/api/inventory"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Inventory Quantity (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{AdminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 150\n}"
+            },
+            "url": "{{BaseUrl}}/api/inventory/{{ProductId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Reduce Inventory (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{AdminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 5\n}"
+            },
+            "url": "{{BaseUrl}}/api/inventory/{{ProductId}}/reduce"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Inventory By Product Id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{CustomerToken}}" }],
+            "url": "{{BaseUrl}}/api/inventory/{{ProductId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "List All Inventory",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{AdminToken}}" }],
+            "url": "{{BaseUrl}}/api/inventory"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Inventory (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{AdminToken}}" }],
+            "url": "{{BaseUrl}}/api/inventory/{{ProductId}}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - Cart",
+      "description": "Carts are created implicitly when the first item is added. Use Get Cart to retrieve (empty or populated).",
       "item": [
         {
           "name": "Get Cart",
           "request": {
             "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
-            "url": "{{baseUrl}}/api/cart/{{customerId}}"
-          }
+            "header": [{ "key": "Authorization", "value": "Bearer {{CustomerToken}}" }],
+            "url": "{{BaseUrl}}/api/cart/{{CustomerId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Add Item To Cart",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{CustomerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{ProductId}}\",\n  \"quantity\": 2\n}"
+            },
+            "url": "{{BaseUrl}}/api/cart/{{CustomerId}}/items"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Cart Item Quantity",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{CustomerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 3\n}"
+            },
+            "url": "{{BaseUrl}}/api/cart/{{CustomerId}}/items/{{ProductId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Remove Item From Cart",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{CustomerToken}}" }],
+            "url": "{{BaseUrl}}/api/cart/{{CustomerId}}/items/{{ProductId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Clear Cart",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{CustomerToken}}" }],
+            "url": "{{BaseUrl}}/api/cart/{{CustomerId}}"
+          },
+          "response": []
         }
       ]
     },
     {
-      "name": "Orders",
+      "name": "06 - Orders",
       "item": [
         {
           "name": "Checkout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.orderId) pm.environment.set('OrderId', json.orderId);",
+                  "}"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Authorization", "value": "Bearer {{CustomerToken}}" },
               { "key": "Content-Type", "value": "application/json" }
             ],
-            "body": { "mode": "raw", "raw": "{}" },
-            "url": "{{baseUrl}}/api/orders/{{customerId}}/checkout"
-          }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idempotencyKey\": \"postman-checkout-001\"\n}"
+            },
+            "url": "{{BaseUrl}}/api/orders/{{CustomerId}}/checkout"
+          },
+          "response": []
+        },
+        {
+          "name": "List Orders For Customer",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{CustomerToken}}" }],
+            "url": "{{BaseUrl}}/api/orders/{{CustomerId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Order By Id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{CustomerToken}}" }],
+            "url": "{{BaseUrl}}/api/orders/{{CustomerId}}/{{OrderId}}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07 - Gateway",
+      "item": [
+        {
+          "name": "Gateway Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{BaseUrl}}/api/health"
+          },
+          "response": []
+        },
+        {
+          "name": "Gateway Route Catalogue",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{AdminToken}}" }],
+            "url": "{{BaseUrl}}/api/gateway/routes"
+          },
+          "response": []
         }
       ]
     }

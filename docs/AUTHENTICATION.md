@@ -75,8 +75,9 @@ Unauthorized → `401` problem+json. Wrong role or another customer’s cart/ord
 
 ## Postman
 
-Import [`postman/CommerceHub.postman_collection.json`](../postman/CommerceHub.postman_collection.json). Collection variables:
+Import:
 
-- `baseUrl` = `http://localhost:5277`
-- `customerId` = your test customer GUID
-- Run **Auth → Get Admin Token** / **Get Customer Token**, then business requests use the saved `accessToken`.
+- [`postman/CommerceHub.postman_collection.json`](../postman/CommerceHub.postman_collection.json)
+- [`postman/CommerceHub.Local.postman_environment.json`](../postman/CommerceHub.Local.postman_environment.json)
+
+Environment variables: **BaseUrl** (`http://localhost:5277`), **AdminToken**, **CustomerToken** (set automatically by the Authentication folder). Run **01 - Authentication** before other folders.

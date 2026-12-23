@@ -51,7 +51,7 @@ After the stack is up: `.\scripts\Verify-DockerServiceDiscovery.ps1`
 
 ### Authentication
 
-JWT roles (**Admin**, **Customer**, **Service**) and test token generation are documented in [`docs/AUTHENTICATION.md`](docs/AUTHENTICATION.md). Import [`postman/CommerceHub.postman_collection.json`](postman/CommerceHub.postman_collection.json) for ready-made calls through the gateway.
+JWT roles (**Admin**, **Customer**, **Service**) and test token generation are documented in [`docs/AUTHENTICATION.md`](docs/AUTHENTICATION.md). Postman: import [`postman/CommerceHub.postman_collection.json`](postman/CommerceHub.postman_collection.json) and [`postman/CommerceHub.Local.postman_environment.json`](postman/CommerceHub.Local.postman_environment.json) (gateway **BaseUrl** `http://localhost:5277`).
 
 ### Observability (local)
 
